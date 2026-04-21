@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 건기식 광고 사전심의 검토 도구
 
-## Getting Started
+**종근당 Health Food Ad Checker** — 건강기능식품 광고 문구의 법적 적합성을 AI로 사전 검토하는 내부 도구입니다.
 
-First, run the development server:
+---
+
+## 개요
+
+건강기능식품법 제18조 및 식품표시광고법 제8조에 근거한 **8대 금지카테고리 규칙 엔진**과 **Claude AI 심층 분석**을 결합하여, 광고 소재 심의 전 위반 소지를 사전에 탐지합니다.
+
+네이버SA·카카오BA·메타·구글PMax·랜딩페이지 **5개 매체**의 글자수 기준을 자동 적용하며, 심의 통과 가능한 대안 카피를 **5대 소구점**으로 제안합니다.
+
+---
+
+## 주요 기능
+
+### 광고 심의 검토
+- **8대 금지카테고리 자동 감지** — 질병 예방·치료 표방, 의약품 오인, 과장·허위, 비방·비교 등
+- **식약처 기능성 문구 변환** — `"~에 효과가 있다"` → `"~에 도움을 줄 수 있음 (식약처 인정)"` 형태로 수정 제안
+- **종합 점수 산출** — 규칙 기반 1차 점검 + AI 보정 점수 (100점 만점)
+- **5개 매체별 글자수 자동 적용**
+
+| 매체 | 제목 | 설명 |
+|------|------|------|
+| 네이버 SA | 15자 | 45자 |
+| 카카오 BA | 20자 | 50자 |
+| 메타 피드 | 40자 | 125자 |
+| 구글 PMax | 30자 | 90자 |
+| 랜딩페이지 | 제한 없음 | 제한 없음 |
+
+### AI 카피 제안 (5대 소구점)
+Claude AI가 심의 통과 가능한 문구를 5가지 소구점으로 자동 생성합니다.
+
+| 소구점 | 설명 |
+|--------|------|
+| 기능 소구 | 식약처 인정 기능성 효능 강조 |
+| 성분 소구 | 핵심 원료·함량 강조 |
+| 라이프스타일 소구 | 복용 편의성·일상 연계 |
+| 혜택 소구 | 가격·용량·프로모션 강조 |
+| 사회적 증거 소구 | 수상·인증·사용자 반응 |
+
+### 아카이브 관리
+- **종근당 승인 소재 아카이브** — KHFF 자율심의 통과 문구 저장, 심의필 번호(건심 제XXXX호) 관리
+- **경쟁사 광고 모니터링** — 대웅제약·고려은단·GNM 등 경쟁사 문구 수집, 키워드/브랜드별 필터링
+
+### 네이버 광고 일괄 등록
+네이버 검색결과 페이지를 그대로 복사해 붙여넣으면 Claude AI가 자동으로:
+1. UI 잡음(favicon, 네이버페이, 광고 라벨 등) 제거
+2. 광고 단위별 파싱 (브랜드명 / 키워드 / 광고 문구)
+3. **자사(종근당) / 경쟁사 자동 분류** → 각 아카이브에 저장
+
+---
+
+## 기술 스택
+
+| 구분 | 기술 |
+|------|------|
+| Framework | Next.js 16 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS v4 |
+| AI | Anthropic Claude API (Sonnet 4.6 / Haiku 4.5) |
+| Storage | Vercel Blob (서버) + localStorage (fallback) |
+| Deploy | Vercel |
+
+---
+
+## 로컬 실행
 
 ```bash
+# 패키지 설치
+npm install
+
+# 환경변수 설정
+cp .env.example .env.local
+# ANTHROPIC_API_KEY 입력
+
+# 개발 서버 실행
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` 필수 환경변수:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+ANTHROPIC_API_KEY=sk-ant-...
+BLOB_READ_WRITE_TOKEN=vercel_blob_...  # 선택 (없으면 localStorage 사용)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 참고 법령
 
-To learn more about Next.js, take a look at the following resources:
+- 건강기능식품에 관한 법률 제18조 (부당한 표시·광고 금지)
+- 식품 등의 표시·광고에 관한 법률 제8조
+- 식품의약품안전처 건강기능식품 기능성 원료 고시
+- 한국건강기능식품협회(KHFF) 자율심의 기준
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> ⚠️ 본 도구의 분석 결과는 참고용이며 법적 효력이 없습니다. 최종 광고 게재 전 KHFF 자율심의위원회 공식 심의를 완료하세요.
